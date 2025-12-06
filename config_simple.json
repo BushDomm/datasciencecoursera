@@ -1,0 +1,16 @@
+{
+  "description": "Simple configuration example - extracts transactions only",
+  "output_dir": "output",
+  "sheets": [
+    {
+      "sheet_name": "Transactions",
+      "output_file": "simple_transactions.csv",
+      "ranges": [
+        {
+          "range": "A1:H51",
+          "has_header": true
+        }
+      ]
+    }
+  ]
+}

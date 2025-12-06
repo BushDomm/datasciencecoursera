@@ -1,0 +1,214 @@
+{
+  "description": "Sample configuration for extracting data from test_data.xlsx",
+  "output_dir": "output",
+  "sheets": [
+    {
+      "sheet_name": "Monthly_Report",
+      "output_file": "monthly_summary.csv",
+      "cells": {
+        "B3": {
+          "field_name": "report_date",
+          "transformation": {
+            "type": "date",
+            "format": "%Y-%m-%d"
+          }
+        },
+        "B4": "report_period",
+        "B5": "department",
+        "B6": "prepared_by",
+        "E3": {
+          "field_name": "total_revenue",
+          "transformation": {
+            "type": "number",
+            "decimal_places": 2
+          }
+        },
+        "E4": {
+          "field_name": "total_orders",
+          "transformation": {
+            "type": "number",
+            "as_integer": true
+          }
+        },
+        "E5": {
+          "field_name": "avg_order_value",
+          "transformation": {
+            "type": "number",
+            "decimal_places": 2
+          }
+        },
+        "E6": "customer_satisfaction"
+      },
+      "ranges": [
+        {
+          "range": "A9:E13",
+          "has_header": true,
+          "column_config": {
+            "Sales": {
+              "field_name": "sales_amount",
+              "transformation": {
+                "type": "number",
+                "decimal_places": 2
+              }
+            },
+            "Orders": {
+              "field_name": "order_count",
+              "transformation": {
+                "type": "number",
+                "as_integer": true
+              }
+            },
+            "Growth %": {
+              "field_name": "growth_percentage",
+              "transformation": {
+                "type": "number",
+                "decimal_places": 1
+              }
+            },
+            "Status": {
+              "field_name": "status",
+              "transformation": {
+                "type": "string",
+                "uppercase": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sheet_name": "Transactions",
+      "output_file": "transactions.csv",
+      "ranges": [
+        {
+          "range": "A1:H51",
+          "has_header": true,
+          "column_config": {
+            "Transaction ID": {
+              "field_name": "transaction_id"
+            },
+            "Date": {
+              "field_name": "transaction_date",
+              "transformation": {
+                "type": "date",
+                "format": "%Y-%m-%d"
+              }
+            },
+            "Customer ID": {
+              "field_name": "customer_id"
+            },
+            "Product": {
+              "field_name": "product_name"
+            },
+            "Quantity": {
+              "field_name": "quantity",
+              "transformation": {
+                "type": "number",
+                "as_integer": true
+              }
+            },
+            "Unit Price": {
+              "field_name": "unit_price",
+              "transformation": {
+                "type": "number",
+                "decimal_places": 2
+              }
+            },
+            "Total": {
+              "field_name": "total_amount",
+              "transformation": {
+                "type": "number",
+                "decimal_places": 2
+              }
+            },
+            "Payment Method": {
+              "field_name": "payment_method"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sheet_name": "Customer_Data",
+      "output_file": "customers.csv",
+      "cells": {
+        "B2": {
+          "field_name": "extract_date",
+          "transformation": {
+            "type": "date",
+            "format": "%Y-%m-%d %H:%M:%S"
+          }
+        },
+        "B3": {
+          "field_name": "total_customer_count",
+          "transformation": {
+            "type": "number",
+            "as_integer": true
+          }
+        }
+      },
+      "ranges": [
+        {
+          "range": "A5:H35",
+          "has_header": true,
+          "column_config": {
+            "Customer ID": {
+              "field_name": "customer_id"
+            },
+            "Name": {
+              "field_name": "customer_name",
+              "transformation": {
+                "type": "string",
+                "strip": true
+              }
+            },
+            "Email": {
+              "field_name": "email",
+              "transformation": {
+                "type": "string",
+                "lowercase": true,
+                "strip": true
+              }
+            },
+            "Join Date": {
+              "field_name": "join_date",
+              "transformation": {
+                "type": "date",
+                "format": "%Y-%m-%d"
+              }
+            },
+            "Total Purchases": {
+              "field_name": "purchase_count",
+              "transformation": {
+                "type": "number",
+                "as_integer": true
+              }
+            },
+            "Total Spent": {
+              "field_name": "total_spent",
+              "transformation": {
+                "type": "number",
+                "decimal_places": 2
+              }
+            },
+            "Status": {
+              "field_name": "account_status",
+              "transformation": {
+                "type": "string",
+                "uppercase": true
+              }
+            },
+            "VIP": {
+              "field_name": "is_vip",
+              "transformation": {
+                "type": "boolean",
+                "true_values": ["yes", "y", "true", "1"],
+                "false_values": ["no", "n", "false", "0"]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
