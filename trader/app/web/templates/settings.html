@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Settings — Trading Assistant{% endblock %}
+{% block content %}
+
+<div class="card">
+  <h2>Trading mode</h2>
+  {% if dry_run %}
+  <div class="banner warn">DRY RUN is on — orders are simulated against real quotes. Test the full
+  cycle (scan → approve → fills → stop/target exits) before going live.</div>
+  <form method="post" action="/settings/dry-run"
+        onsubmit="return confirm('Switch to LIVE trading? Approved picks will place REAL orders with REAL money in your Robinhood agentic account.')">
+    <input type="hidden" name="mode" value="off">
+    <button class="btn danger">Switch to LIVE trading</button>
+  </form>
+  {% else %}
+  <div class="banner err">LIVE mode — approved picks place real orders in your Robinhood agentic account.</div>
+  <form method="post" action="/settings/dry-run">
+    <input type="hidden" name="mode" value="on">
+    <button class="btn">Switch back to DRY RUN (simulated)</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Robinhood connection</h2>
+  <p style="margin-bottom:10px">Status:
+    {% if rh_status == 'connected' %}<span class="pos">● Connected</span>
+    {% elif rh_status == 'pending' %}<span style="color:var(--amber)">● Waiting for your authorization</span>
+    {% elif rh_status and rh_status.startswith('error') %}<span class="neg">● {{ rh_status }}</span>
+    {% else %}<span class="muted">● Not connected</span>{% endif %}
+  </p>
+  {% if rh_auth_url %}
+  <div class="banner warn">Authorization needed — open this link, sign in to Robinhood, and approve access:<br>
+    <a href="{{ rh_auth_url }}" target="_blank" rel="noopener">{{ rh_auth_url[:90] }}…</a></div>
+  {% endif %}
+  <form method="post" action="/settings/connect">
+    <button class="btn primary">{{ 'Reconnect' if rh_status == 'connected' else 'Connect to Robinhood' }}</button>
+  </form>
+  <p class="muted" style="font-size:13px; margin-top:10px">
+    Uses Robinhood's official Agentic Trading MCP with OAuth — your password is never stored here.
+    Prerequisite: enable Agentic Trading (beta) in the Robinhood app and fund the agentic account.
+  </p>
+</div>
+
+<div class="card">
+  <h2>Event log</h2>
+  {% for e in events %}
+  <div style="font-size:13px; padding:3px 0" class="{{ 'neg' if e.level=='error' else ('muted' if e.level=='info' else '') }}">
+    <span class="muted">{{ e.ts[:16].replace('T',' ') }}</span> — {{ e.message }}
+  </div>
+  {% else %}<p class="muted">Nothing yet.</p>{% endfor %}
+</div>
+{% endblock %}

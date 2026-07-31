@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if account %}
+<div class="grid" style="margin-bottom:20px">
+  <div class="stat"><div class="label">Equity</div><div class="value">${{ "%.2f"|format(account.equity) }}</div></div>
+  <div class="stat"><div class="label">Cash / Buying power</div><div class="value">${{ "%.2f"|format(account.buying_power) }}</div></div>
+  <div class="stat"><div class="label">Open positions</div><div class="value">{{ positions|length }}</div></div>
+</div>
+{% else %}
+<div class="banner warn">Account data unavailable — broker not connected yet. Configure it in
+<a href="/settings">Settings</a>.</div>
+{% endif %}
+
+<div class="card">
+  <h2>Today's picks</h2>
+  {% if picks %}
+  <table>
+    <tr><th>Symbol</th><th>Score</th><th>Shares</th><th>Entry</th><th>Target</th><th>Stop</th><th>Status</th><th></th></tr>
+    {% for p in picks %}
+    <tr>
+      <td><strong>{{ p.symbol }}</strong></td>
+      <td>{{ "%.2f"|format(p.score) }}</td>
+      <td>{{ p.shares }}</td>
+      <td>${{ "%.2f"|format(p.entry_price) }}</td>
+      <td class="pos">${{ "%.2f"|format(p.target_price) }}</td>
+      <td class="neg">${{ "%.2f"|format(p.stop_price) }}</td>
+      <td>{{ p.status }}</td>
+      <td style="white-space:nowrap">
+        {% if p.status == 'pending' %}
+        <form class="inline" method="post" action="/picks/{{ p.id }}/approve"><button class="btn approve">Approve</button></form>
+        <form class="inline" method="post" action="/picks/{{ p.id }}/reject"><button class="btn danger">Reject</button></form>
+        {% endif %}
+      </td>
+    </tr>
+    <tr><td colspan="8" style="border-bottom:1px solid var(--line)">
+      <details><summary>Why {{ p.symbol }}? — score details</summary>
+        <div class="muted" style="padding:8px 4px; font-size:13px">
+          Gap {{ p.breakdown.gap_pct }}% · RelVol {{ p.breakdown.rel_volume }}× · RSI {{ p.breakdown.rsi }}
+          · 5d {{ p.breakdown.ret_5d_pct }}% · ATR {{ p.breakdown.atr }} · Stop {{ p.breakdown.stop_pct }}%
+          · $Vol {{ p.breakdown.avg_dollar_vol_m }}M · News {{ p.breakdown.news_score }}
+          {% if p.breakdown.headlines %}<br>{% for h in p.breakdown.headlines %}“{{ h }}” {% endfor %}{% endif %}
+        </div>
+      </details>
+    </td></tr>
+    {% endfor %}
+  </table>
+  <div style="margin-top:12px">
+    <form class="inline" method="post" action="/picks/approve-all"><button class="btn approve">Approve all pending</button></form>
+    <form class="inline" method="post" action="/orders/place-approved"><button class="btn primary">Place approved orders now</button></form>
+  </div>
+  <p class="muted" style="margin-top:8px;font-size:13px">Approved picks are bought automatically at 9:35 AM ET;
+  the button above places them immediately instead.</p>
+  {% else %}
+  <p class="muted">No picks yet today. The scan runs weekdays at 8:00 AM ET, or run it now:</p>
+  <form method="post" action="/scan/run" style="margin-top:10px"><button class="btn primary">Run scan now</button></form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Open positions</h2>
+  {% if positions %}
+  <table>
+    <tr><th>Symbol</th><th>Shares</th><th>Entry</th><th>Last</th><th>P&amp;L</th><th>Stop</th><th>Target</th><th>Since</th><th></th></tr>
+    {% for pos in positions %}
+    <tr>
+      <td><strong>{{ pos.symbol }}</strong>{% if pos.dry_run %} <span class="muted">(sim)</span>{% endif %}</td>
+      <td>{{ pos.shares }}</td>
+      <td>${{ "%.2f"|format(pos.entry_price) }}</td>
+      <td>{% if pos.last %}${{ "%.2f"|format(pos.last) }}{% else %}—{% endif %}</td>
+      <td>{% if pos.pnl is not none %}<span class="{{ 'pos' if pos.pnl >= 0 else 'neg' }}">${{ "%+.2f"|format(pos.pnl) }}</span>{% else %}—{% endif %}</td>
+      <td class="neg">${{ "%.2f"|format(pos.stop_price) }}</td>
+      <td class="pos">${{ "%.2f"|format(pos.target_price) }}</td>
+      <td class="muted">{{ pos.entry_date }}</td>
+      <td><form class="inline" method="post" action="/positions/{{ pos.id }}/close"
+            onsubmit="return confirm('Sell {{ pos.shares }} {{ pos.symbol }} at market now?')">
+          <button class="btn danger">Close</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">No open positions.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Recent activity</h2>
+  {% for e in events %}
+  <div style="font-size:13px; padding:3px 0" class="{{ 'neg' if e.level=='error' else ('muted' if e.level=='info' else '') }}">
+    <span class="muted">{{ e.ts[:16].replace('T',' ') }}</span> — {{ e.message }}
+  </div>
+  {% else %}<p class="muted">Nothing yet.</p>{% endfor %}
+</div>
+{% endblock %}

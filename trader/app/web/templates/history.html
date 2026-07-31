@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}History — Trading Assistant{% endblock %}
+{% block content %}
+<div class="grid" style="margin-bottom:20px">
+  <div class="stat"><div class="label">Closed trades</div><div class="value">{{ closed|length }}</div></div>
+  <div class="stat"><div class="label">Win rate</div>
+    <div class="value">{% if closed %}{{ "%.0f"|format(100 * wins / closed|length) }}%{% else %}—{% endif %}</div></div>
+  <div class="stat"><div class="label">Total P&amp;L</div>
+    <div class="value {{ 'pos' if total_pnl >= 0 else 'neg' }}">${{ "%+.2f"|format(total_pnl) }}</div></div>
+</div>
+
+{% if snaps|length > 1 %}
+<div class="card">
+  <h2>Equity curve</h2>
+  {% set values = snaps | map(attribute='equity') | list %}
+  {% set vmax = values | max %}{% set vmin = values | min %}
+  <svg viewBox="0 0 600 160" style="width:100%;height:160px">
+    <polyline fill="none" stroke="#4c8dff" stroke-width="2" points="
+      {%- for s in snaps -%}
+        {{ loop.index0 * (600 / (snaps|length - 1)) }},{{ 150 - (140 * (s.equity - vmin) / ((vmax - vmin) or 1)) }}{{ ' ' }}
+      {%- endfor -%}" />
+  </svg>
+  <div class="muted" style="font-size:12px">{{ snaps[0].snap_date }} → {{ snaps[-1].snap_date }}
+    &nbsp; (${{ "%.0f"|format(vmin) }}–${{ "%.0f"|format(vmax) }})</div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Closed trades</h2>
+  {% if closed %}
+  <table>
+    <tr><th>Symbol</th><th>Shares</th><th>Entry</th><th>Exit</th><th>P&amp;L</th><th>Reason</th><th>In</th><th>Out</th><th>Mode</th></tr>
+    {% for t in closed %}
+    <tr>
+      <td><strong>{{ t.symbol }}</strong></td><td>{{ t.shares }}</td>
+      <td>${{ "%.2f"|format(t.entry_price) }}</td>
+      <td>{% if t.exit_price %}${{ "%.2f"|format(t.exit_price) }}{% else %}—{% endif %}</td>
+      <td><span class="{{ 'pos' if t.pnl >= 0 else 'neg' }}">${{ "%+.2f"|format(t.pnl) }}</span></td>
+      <td>{{ t.exit_reason }}</td>
+      <td class="muted">{{ t.entry_date }}</td><td class="muted">{{ t.exit_date }}</td>
+      <td class="muted">{{ 'sim' if t.dry_run else 'live' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">No closed trades yet.</p>{% endif %}
+</div>
+{% endblock %}

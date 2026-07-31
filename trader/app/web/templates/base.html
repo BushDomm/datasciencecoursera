@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Trading Assistant{% endblock %}</title>
+<style>
+  :root { --bg:#0f1420; --card:#1a2130; --line:#2a3245; --text:#e6ebf4; --muted:#8b96ab;
+          --green:#2ecc71; --red:#e74c3c; --accent:#4c8dff; --amber:#f0a832; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--text); font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif; }
+  a { color:var(--accent); text-decoration:none; }
+  nav { display:flex; gap:18px; align-items:center; padding:14px 22px; border-bottom:1px solid var(--line);
+        background:var(--card); flex-wrap:wrap; }
+  nav .brand { font-weight:700; margin-right:8px; }
+  nav a.nav-link { color:var(--muted); } nav a.nav-link:hover { color:var(--text); }
+  nav .spacer { flex:1; }
+  .mode { padding:3px 10px; border-radius:12px; font-size:12px; font-weight:700; }
+  .mode.dry { background:#233; color:var(--amber); border:1px solid var(--amber); }
+  .mode.live { background:#311; color:var(--red); border:1px solid var(--red); }
+  main { max-width:1080px; margin:24px auto; padding:0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:20px; }
+  h2 { font-size:17px; margin-bottom:12px; } h3 { font-size:15px; margin-bottom:8px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
+  .pos { color:var(--green); } .neg { color:var(--red); } .muted { color:var(--muted); }
+  .btn { display:inline-block; border:1px solid var(--line); background:#232c3f; color:var(--text);
+         padding:6px 14px; border-radius:7px; cursor:pointer; font-size:13px; }
+  .btn:hover { border-color:var(--accent); }
+  .btn.approve { background:#173626; border-color:var(--green); color:var(--green); }
+  .btn.danger  { background:#361717; border-color:var(--red); color:var(--red); }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  form.inline { display:inline; }
+  input[type=text], input[type=password], textarea, select {
+    width:100%; background:#101624; color:var(--text); border:1px solid var(--line);
+    border-radius:7px; padding:9px 11px; font-size:14px; }
+  textarea { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; }
+  .stat { background:#141b2b; border:1px solid var(--line); border-radius:9px; padding:12px 14px; }
+  .stat .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
+  .stat .value { font-size:21px; font-weight:700; margin-top:2px; }
+  .banner { border-radius:9px; padding:10px 14px; margin-bottom:18px; font-size:14px; }
+  .banner.warn { background:#33290f; border:1px solid var(--amber); color:var(--amber); }
+  .banner.err  { background:#331414; border:1px solid var(--red); color:#f1a9a0; }
+  .banner.ok   { background:#12301e; border:1px solid var(--green); color:var(--green); }
+  details summary { cursor:pointer; color:var(--muted); font-size:13px; }
+  .footnote { color:var(--muted); font-size:12px; margin-top:16px; }
+  code { background:#101624; padding:1px 6px; border-radius:5px; font-size:13px; }
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand">📈 Trading Assistant</span>
+  <a class="nav-link" href="/">Dashboard</a>
+  <a class="nav-link" href="/strategy">Strategy</a>
+  <a class="nav-link" href="/history">History</a>
+  <a class="nav-link" href="/settings">Settings</a>
+  <span class="spacer"></span>
+  {% if dry_run %}<span class="mode dry">DRY RUN</span>{% else %}<span class="mode live">LIVE</span>{% endif %}
+  <span class="muted" style="font-size:12px">{{ now_et }}</span>
+  <a class="nav-link" href="/logout">Logout</a>
+</nav>
+<main>
+{% block content %}{% endblock %}
+<p class="footnote">Simulated while DRY RUN is on. Nothing here is financial advice; short-term
+trading can lose money quickly. Orders are only placed after your explicit approval.</p>
+</main>
+</body>
+</html>
